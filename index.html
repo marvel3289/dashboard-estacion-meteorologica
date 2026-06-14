@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estación Meteorológica | Marcos Monzón</title>
+  <meta name="description" content="Dashboard en tiempo real para estación meteorológica con ESP32 y ThingSpeak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="background-orb orb-one"></div>
+  <div class="background-orb orb-two"></div>
+  <div class="background-orb orb-three"></div>
+
+  <main class="dashboard">
+    <header class="hero">
+      <section class="hero-content">
+        <span class="eyebrow">ESP32 + ThingSpeak</span>
+        <h1>Estación Meteorológica</h1>
+        <p>
+          Monitoreo ambiental en tiempo real de temperatura, humedad, viento, dirección y radiación UV simulada.
+        </p>
+        <div class="hero-actions">
+          <button id="refreshBtn" class="primary-button">Actualizar datos</button>
+          <a class="ghost-button" href="https://thingspeak.mathworks.com/channels/3407515" target="_blank" rel="noopener">Ver ThingSpeak</a>
+        </div>
+      </section>
+
+      <section class="status-panel glass-card">
+        <div>
+          <span class="status-label">Estado</span>
+          <strong id="connectionStatus">Conectando...</strong>
+        </div>
+        <div>
+          <span class="status-label">Última actualización</span>
+          <strong id="lastUpdate">--</strong>
+        </div>
+        <div>
+          <span class="status-label">Canal</span>
+          <strong>#3407515</strong>
+        </div>
+      </section>
+    </header>
+
+    <section class="cards-grid" aria-label="Indicadores principales">
+      <article class="metric-card glass-card temperature">
+        <div class="metric-icon">🌡️</div>
+        <div>
+          <span>Temperatura</span>
+          <h2 id="tempValue">-- °C</h2>
+          <p id="tempHint">Esperando datos</p>
+        </div>
+      </article>
+
+      <article class="metric-card glass-card humidity">
+        <div class="metric-icon">💧</div>
+        <div>
+          <span>Humedad relativa</span>
+          <h2 id="humidityValue">-- %</h2>
+          <p id="humidityHint">Esperando datos</p>
+        </div>
+      </article>
+
+      <article class="metric-card glass-card wind">
+        <div class="metric-icon">🌬️</div>
+        <div>
+          <span>Velocidad del viento</span>
+          <h2 id="windValue">-- km/h</h2>
+          <p id="windHint">Estimación por motor DC</p>
+        </div>
+      </article>
+
+      <article class="metric-card glass-card uv">
+        <div class="metric-icon">☀️</div>
+        <div>
+          <span>Luz UV simulada</span>
+          <h2 id="uvValue">-- %</h2>
+          <p id="uvHint">Nivel: --</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="details-grid">
+      <article class="glass-card compass-card">
+        <div class="section-heading">
+          <span>Dirección del viento</span>
+          <strong id="directionText">--</strong>
+        </div>
+        <div class="compass">
+          <span class="north">N</span>
+          <span class="east">E</span>
+          <span class="south">S</span>
+          <span class="west">O</span>
+          <div id="compassNeedle" class="needle"></div>
+          <div class="compass-center"></div>
+        </div>
+        <p class="muted-text">Lectura desde potenciómetro usado como veleta.</p>
+      </article>
+
+      <article class="glass-card voltage-card">
+        <div class="section-heading">
+          <span>Voltaje del anemómetro</span>
+          <strong id="voltageValue">-- V</strong>
+        </div>
+        <div class="voltage-meter">
+          <div id="voltageBar" class="voltage-fill"></div>
+        </div>
+        <p class="muted-text">El motor DC genera voltaje proporcional al giro provocado por el viento.</p>
+      </article>
+
+      <article class="glass-card summary-card">
+        <div class="section-heading">
+          <span>Resumen técnico</span>
+          <strong>ESP32</strong>
+        </div>
+        <ul>
+          <li>DHT11: temperatura y humedad</li>
+          <li>LDR: intensidad de luz / UV simulada</li>
+          <li>Motor DC: velocidad de viento estimada</li>
+          <li>Potenciómetro: dirección de viento</li>
+          <li>ThingSpeak: almacenamiento en nube</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="chart-section glass-card">
+      <div class="section-heading chart-heading">
+        <div>
+          <span>Historial de mediciones</span>
+          <strong>Últimos registros</strong>
+        </div>
+        <div class="chart-tabs" role="group" aria-label="Selector de variable">
+          <button class="tab active" data-field="field1">Temp</button>
+          <button class="tab" data-field="field2">Hum</button>
+          <button class="tab" data-field="field3">Viento</button>
+          <button class="tab" data-field="field4">UV</button>
+          <button class="tab" data-field="field5">Dir</button>
+          <button class="tab" data-field="field6">Volt</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </section>
+
+    <footer>
+      <p>Dashboard desarrollado para estación meteorológica doméstica con ESP32.</p>
+      <p id="footerStatus">Actualización automática cada 20 segundos.</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
